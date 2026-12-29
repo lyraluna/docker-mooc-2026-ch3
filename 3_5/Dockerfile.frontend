@@ -1,0 +1,34 @@
+FROM ubuntu:latest
+
+WORKDIR /usr/src/app
+
+# Install node
+RUN apt update && apt install -y curl
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash
+RUN apt install -y nodejs
+
+COPY code/example-frontend .
+
+# install all packages
+RUN npm install
+
+# Add env for backend URL
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+# build static files
+RUN npm run build
+
+# install serve
+RUN npm install -g serve
+
+# Create new user
+RUN useradd -m appuser
+
+# Change owner of dir
+RUN chown appuser .
+
+# CHange user
+USER appuser
+
+# run serve un docker run
+CMD ["serve", "-s", "-l", "5001", "build"]
