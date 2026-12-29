@@ -1,0 +1,29 @@
+FROM golang:1.16-alpine AS build-stage
+
+# Set workdir
+WORKDIR /usr/src/app
+
+# Copy files to workdir
+COPY code/example-backend .
+
+# Run go build to generate binary
+RUN CGO_ENABLED=0 go build && \
+    adduser -D appuser
+
+FROM scratch
+
+WORKDIR /usr/src/app
+
+COPY --from=build-stage /usr/src/app/ .
+COPY --from=build-stage /etc/passwd /etc/passwd
+# COPY --from=build-stage /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+# CHange user
+USER appuser
+
+# Expose port 8080
+EXPOSE 8080
+# Set entrypoint
+CMD ["./server"]
