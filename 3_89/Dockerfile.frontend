@@ -1,0 +1,25 @@
+FROM node:16.20.2-alpine AS build-stage
+
+WORKDIR /usr/src/app
+
+COPY code/example-frontend .
+
+# Install node
+RUN npm install && \
+    npm run build && \
+    rm -rf src/
+
+FROM alpine:latest
+
+WORKDIR /usr/src/app
+
+RUN apk add --update nodejs npm && \
+    npm install -g serve && \
+    adduser -D appuser 
+
+USER appuser
+
+COPY --from=build-stage /usr/src/app/build/ /usr/src/app/build/
+
+# run serve un docker run
+CMD ["serve", "-s", "-l", "5001", "build"]
