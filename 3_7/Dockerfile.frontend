@@ -1,0 +1,22 @@
+FROM node:16.20.2-alpine
+
+WORKDIR /usr/src/app
+
+COPY code/example-frontend .
+
+# Add env for backend URL
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+# Install node
+RUN npm install &&\
+    npm run build && \
+    rm -rf src/* && \
+    npm install -g serve && \
+    adduser -D appuser && \
+    chown appuser .
+
+# CHange user
+USER appuser
+
+# run serve un docker run
+CMD ["serve", "-s", "-l", "5001", "build"]
